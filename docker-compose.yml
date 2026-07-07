@@ -1,0 +1,57 @@
+# SCAM-SHIELD — güvenlik öncelikli compose
+#
+# TASARIM KURALLARI (sunucuda çakışma / DNS kesintisi OLMASIN diye):
+#   * Yalnızca DASHBOARD host'a açılır  ->  ${HOST_PORT:-8092}:8000
+#   * redis host'a HİÇ port açmaz (sadece iç ağda). 53/DNS'e dokunulmaz.
+#   * network_mode: host YOK. Ayrı, izole bir bridge ağı kullanılır.
+#   * Ağ subnet'i NAS incelemesiyle boş olduğu DOĞRULANMIŞ bir bloğa sabitlenir
+#     (172.29.0.0/24) -> mevcut container ağlarınla, k3s (10.42.x) ve LAN (192.168.10.x)
+#     ile çakışma imkânsız.
+#   * İsimler "scam-shield-*" öneki -> mevcut container'larla ad çakışması olmaz.
+#   * Bellek/CPU limitleri -> 30+ container yanında NAS'ı aç bırakmaz.
+
+services:
+  scam-shield-redis:
+    image: redis:7-alpine
+    container_name: scam-shield-redis
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
+    networks:
+      - scam-shield-net
+    restart: unless-stopped
+    mem_limit: 128m
+    cpus: 0.30
+    # ports: TANIMLI DEĞİL — kasıtlı. Host'a açılmaz.
+
+  scam-shield-api:
+    build:
+      context: ./api
+    container_name: scam-shield-api
+    environment:
+      - REDIS_URL=redis://scam-shield-redis:6379/0
+    ports:
+      # SADECE bu satır host'a port açar. Doluysa .env'de HOST_PORT değiştir.
+      - "${HOST_PORT:-8092}:8000"
+    depends_on:
+      - scam-shield-redis
+    networks:
+      - scam-shield-net
+    restart: unless-stopped
+    mem_limit: 384m
+    cpus: 0.60
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0) if urllib.request.urlopen('http://localhost:8000/api/health').status==200 else sys.exit(1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+networks:
+  scam-shield-net:
+    driver: bridge
+    name: scam-shield-net
+    ipam:
+      config:
+        # NAS incelemesiyle BOŞ olduğu doğrulanmış blok.
+        # Dolu değil: 172.17/18/20/21/26/27, 10.42.x (k3s), 192.168.10.x (LAN).
+        - subnet: 172.29.0.0/24
+          gateway: 172.29.0.1
