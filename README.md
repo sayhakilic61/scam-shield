@@ -1,6 +1,6 @@
 # 🛡️ Scam-Shield — Yetkili Ödeme Dolandırıcılığı (APP) Karar Motoru
 
-![license](https://img.shields.io/badge/license-MIT-2563eb)
+![Lisans](https://img.shields.io/badge/Lisans-T%C3%BCm%20Haklar%C4%B1%20Sakl%C4%B1-8A2BE2)
 ![python](https://img.shields.io/badge/python-3.12-3776ab)
 ![fastapi](https://img.shields.io/badge/FastAPI-async-009688)
 ![redis](https://img.shields.io/badge/Redis-streams-d82c20)
@@ -90,7 +90,9 @@ python -m pytest tests/ -v
 
 ## Lisans
 
-[MIT](LICENSE) © 2026 Sayha Kılıç
+**Tüm Hakları Saklıdır.** Kod yalnızca görüntüleme ve inceleme içindir; yazılı izin olmadan kopyalanamaz, değiştirilemez, dağıtılamaz veya başka projelerde kullanılamaz. Ayrıntılar ve FSEK uyarısı: [LICENSE](LICENSE).
+
+© 2026 Sayha Kılıç
 
 ---
 
