@@ -15,15 +15,15 @@ fail() { echo -e "${RED}  ✗${NC} $1"; }
 echo "=== SCAM-SHIELD verify (kurulum sonrası) ==="
 echo
 
-# 1) Ağ subnet'i çakışıyor mu?  (özellikle LAN 192.168.10.0/24)
+# 1) Ağ subnet'i çakışıyor mu?  (özellikle ev ağı, 192.168.x.x)
 if command -v docker >/dev/null 2>&1; then
   SUBNET=$(docker network inspect scam-shield-net -f '{{range .IPAM.Config}}{{.Subnet}}{{end}}' 2>/dev/null || echo "")
   if [ -n "${SUBNET}" ]; then
     echo "Seçilen container subnet'i: ${SUBNET}"
-    if echo "${SUBNET}" | grep -qE '^192\.168\.10\.'; then
-      fail "Subnet LAN'ınla (192.168.10.0/24) ÇAKIŞIYOR! 'docker compose down' yap, bana yaz."
+    if echo "${SUBNET}" | grep -qE '^192\.168\.'; then
+      fail "Subnet ev ağınla (192.168.x.x) ÇAKIŞIYOR! 'docker compose down' yap, bana yaz."
     else
-      ok "Subnet LAN 192.168.10.0/24 ile çakışmıyor."
+      ok "Subnet ev ağıyla (192.168.x.x) çakışmıyor."
     fi
     # Host'un diğer arayüz ağlarıyla kaba çakışma kontrolü
     # Fiziksel/gerçek host ağlarıyla çakışma kontrolü.
@@ -66,5 +66,5 @@ if command -v docker >/dev/null 2>&1; then
 fi
 
 echo
-echo "Dashboard:  http://<NAS-IP>:${HOST_PORT:-8092}   (ör. http://192.168.10.103:8092)"
+echo "Dashboard:  http://<NAS-IP>:${HOST_PORT:-8092}"
 echo "Bittiğinde ekran görüntüsü at, birlikte GitHub'a push edelim."
