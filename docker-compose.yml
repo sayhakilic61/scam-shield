@@ -5,7 +5,7 @@
 #   * redis host'a HİÇ port açmaz (sadece iç ağda). 53/DNS'e dokunulmaz.
 #   * network_mode: host YOK. Ayrı, izole bir bridge ağı kullanılır.
 #   * Ağ subnet'i NAS incelemesiyle boş olduğu DOĞRULANMIŞ bir bloğa sabitlenir
-#     (172.29.0.0/24) -> mevcut container ağlarınla, k3s (10.42.x) ve LAN (192.168.10.x)
+#     (172.29.0.0/24) -> mevcut container ağlarınla, k3s ve ev ağı
 #     ile çakışma imkânsız.
 #   * İsimler "scam-shield-*" öneki -> mevcut container'larla ad çakışması olmaz.
 #   * Bellek/CPU limitleri -> 30+ container yanında NAS'ı aç bırakmaz.
@@ -52,6 +52,5 @@ networks:
     ipam:
       config:
         # NAS incelemesiyle BOŞ olduğu doğrulanmış blok.
-        # Dolu değil: 172.17/18/20/21/26/27, 10.42.x (k3s), 192.168.10.x (LAN).
         - subnet: 172.29.0.0/24
           gateway: 172.29.0.1
